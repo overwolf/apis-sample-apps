@@ -12,6 +12,10 @@
     "window_icon": "icons/IconMouseOver.png",
     "description": ""
   },
+  "permissions": [
+    "Launch",
+    "GameInfo"
+  ],
   "data": {
     "start_window": "background",
     "protocol_override_domains": {
@@ -20,6 +24,14 @@
     "game_targeting": {
       "type": "all"
     },
+    "game_events": [
+      "kill",
+      "death",
+      "assist",
+      "headshot",
+      "round_start",
+      "match_start"
+    ],
     "windows": {
       "background": {
         "file": "background.html",
