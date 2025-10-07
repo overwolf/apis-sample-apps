@@ -11,15 +11,36 @@ let
 async function init() {
   registerListeners();
 
-  overwolf.games.onGameInfoUpdated.addListener(onGameInfoUpdated);
+  if (typeof overwolf !== 'undefined') {
+    const manifest = await new Promise(r => overwolf.extensions.current.getManifest(r));
+    const requiredFeatures = manifest.data.game_events;
+    overwolf.games.events.setRequiredFeatures(requiredFeatures, console.log);
 
-  overwolf.windows.onStateChanged.addListener(onWindowStateChanged);
+    overwolf.games.events.onNewEvents.addListener(e => {
+      const log = document.getElementById('events-log');
+      log.innerHTML = `<li>${JSON.stringify(e)}</li>` + log.innerHTML;
+    });
 
-  gameInFocus = await getGameInFocus();
+    overwolf.games.events.onInfoUpdates.addListener(e => {
+      const log = document.getElementById('info-log');
+      log.innerHTML = `<li>${JSON.stringify(e)}</li>` + log.innerHTML;
+    });
 
-  windowIsOpen = await getWindowIsOpen();
+    document.getElementById('openConsole').addEventListener('click', () => {
+      const backgroundController = overwolf.windows.getMainWindow();
+      backgroundController.openConsole(kWindowName);
+    });
 
-  updateAd();
+    overwolf.games.onGameInfoUpdated.addListener(onGameInfoUpdated);
+
+    overwolf.windows.onStateChanged.addListener(onWindowStateChanged);
+
+    gameInFocus = await getGameInFocus();
+
+    windowIsOpen = await getWindowIsOpen();
+
+    updateAd();
+  }
 }
 
 function loadAdLib() {
@@ -172,12 +193,6 @@ function setTab(tab) {
 }
 
 function registerListeners() {
-  document.getElementById('openConsole').addEventListener('click', () => {
-    const backgroundController = overwolf.windows.getMainWindow();
-
-    backgroundController.openConsole(kWindowName);
-  });
-
   document.querySelectorAll('[data-tab]').forEach(el => {
     el.addEventListener('click', () => {
       setTab(el.dataset.tab);
